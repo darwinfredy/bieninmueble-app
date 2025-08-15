@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Mi Cuenta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .account-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        .account-header {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .account-title {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .account-subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        .account-tabs {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .nav-tabs {
+            border-bottom: 1px solid #dee2e6;
+            background: #f8f9fa;
+        }
+        .nav-tabs .nav-link {
+            color: #495057;
+            font-weight: 500;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 0;
+        }
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+        }
+        .tab-content {
+            padding: 2rem;
+        }
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        .form-section h5 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .form-control {
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+            border-radius: 5px;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-activo {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-inactivo {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-pendiente {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .status-vencido {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .info-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.25rem;
+        }
+        .info-value {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        .alert-custom {
+            border-radius: 8px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .status-activo {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-inactivo {
+            background-color: #6c757d;
+            color: white;
+        }
+        .status-pendiente {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .status-vencido {
+            background-color: #ffc107;
+            color: black;
+        }
+    </style>
+    <!-- CSS de la navbar -->
+    <th:block th:insert="~{fragments/menu :: navbar-css}"></th:block>
+    
+    <!-- CSS del footer -->
+    <th:block th:insert="~{fragments/footer :: footer-css}"></th:block>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/menu :: navbar}"></div>
+
+    <div class="account-container">
+        <!-- Mensajes de alerta -->
+        <div th:if="${mensaje}" class="alert alert-custom" th:classappend="${tipoMensaje == 'success'} ? 'alert-success' : 'alert-danger'" role="alert">
+            <i class="fas fa-check-circle me-2" th:if="${tipoMensaje == 'success'}"></i>
+            <i class="fas fa-exclamation-triangle me-2" th:if="${tipoMensaje == 'error'}"></i>
+            <span th:text="${mensaje}"></span>
+        </div>
+
+        <!-- Header de la cuenta -->
+        <div class="account-header">
+            <h1 class="account-title">Mi Cuenta</h1>
+            <p class="account-subtitle">Gestiona tu información personal y configuración de cuenta</p>
+        </div>
+
+        <!-- Pestañas de la cuenta -->
+        <div class="account-tabs">
+            <ul class="nav nav-tabs" id="accountTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab">
+                        <i class="fas fa-user me-2"></i>Información Personal
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="membership-tab" data-bs-toggle="tab" data-bs-target="#membership" type="button" role="tab">
+                        <i class="fas fa-crown me-2"></i>Estado de Membresía
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                        <i class="fas fa-shield-alt me-2"></i>Seguridad
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="accountTabContent">
+                <!-- Pestaña Información Personal -->
+                <div class="tab-pane fade show active" id="profile" role="tabpanel">
+                    <div class="form-section">
+                        <h5>Datos Personales</h5>
+                        <form th:action="@{/perfil/actualizar}" method="post" th:object="${usuario}">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="nombre" class="form-label">Nombre *</label>
+                                    <input type="text" class="form-control" id="nombre" name="nombre" th:value="${usuario?.nombre}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="apellido" class="form-label">Apellido *</label>
+                                    <input type="text" class="form-control" id="apellido" name="apellido" th:value="${usuario?.apellido}" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label for="email" class="form-label">Correo Electrónico</label>
+                                    <input type="email" class="form-control" id="email" th:value="${usuario?.email}" readonly>
+                                    <small class="text-muted">El correo electrónico no se puede modificar</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="telefono" class="form-label">Teléfono</label>
+                                    <input type="tel" class="form-control" id="telefono" name="telefono" th:value="${usuario?.telefono}">
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <a href="/dashboard" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Guardar Cambios
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Pestaña Estado de Membresía -->
+                <div class="tab-pane fade" id="membership" role="tabpanel">
+                    <div class="form-section">
+                        <h5>Estado Actual de tu Membresía</h5>
+                        <div class="row" th:if="${usuario}">
+                            <div class="col-md-6">
+                                <div class="info-card">
+                                    <div class="info-label">Estado de Membresía</div>
+                                    <div class="info-value">
+                                        <span class="status-badge" 
+                                              th:classappend="${usuario.estadoMembresiaActual.name() == 'ACTIVO'} ? 'status-activo' : (${usuario.estadoMembresiaActual.name() == 'INACTIVO'} ? 'status-inactivo' : (${usuario.estadoMembresiaActual.name() == 'PENDIENTE'} ? 'status-pendiente' : 'status-vencido'))"
+                                              th:text="${usuario.estadoMembresiaActual.descripcion}">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-card">
+                                    <div class="info-label">Tipo de Activación</div>
+                                    <div class="info-value" th:text="${usuario.tipoActivacion.descripcion}"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6" th:if="${usuario.fechaRegistro}">
+                                <div class="info-card">
+                                    <div class="info-label">Fecha de Registro</div>
+                                    <div class="info-value" th:text="${#temporals.format(usuario.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6" th:if="${usuario.fechaVencimiento}">
+                                <div class="info-card">
+                                    <div class="info-label">Fecha de Vencimiento</div>
+                                    <div class="info-value" th:text="${#temporals.format(usuario.fechaVencimiento, 'dd/MM/yyyy HH:mm')}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Alertas de estado -->
+                        <div class="alert alert-warning alert-custom mt-4" th:if="${usuario?.estadoMembresiaActual.name() == 'VENCIDO'}">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Membresía Vencida:</strong> Tu membresía ha expirado. Contacta al administrador para renovar tu acceso al sistema.
+                        </div>
+                        <div class="alert alert-info alert-custom mt-4" th:if="${usuario?.estadoMembresiaActual.name() == 'PENDIENTE'}">
+                            <i class="fas fa-clock me-2"></i>
+                            <strong>Cuenta Pendiente:</strong> Tu cuenta está pendiente de activación. El administrador revisará tu solicitud pronto.
+                        </div>
+                        <div class="alert alert-secondary alert-custom mt-4" th:if="${usuario?.estadoMembresiaActual.name() == 'INACTIVO'}">
+                            <i class="fas fa-pause me-2"></i>
+                            <strong>Cuenta Inactiva:</strong> Tu cuenta está inactiva. Contacta al administrador para más información.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña Seguridad -->
+                <div class="tab-pane fade" id="security" role="tabpanel">
+                    <div class="form-section">
+                        <h5>Cambiar Contraseña</h5>
+                        <form th:action="@{/perfil/cambiar-password}" method="post">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="currentPassword" class="form-label">Contraseña Actual *</label>
+                                    <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="newPassword" class="form-label">Nueva Contraseña *</label>
+                                    <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+                                    <small class="text-muted">Mínimo 6 caracteres</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirmNewPassword" class="form-label">Confirmar Nueva Contraseña *</label>
+                                    <input type="password" class="form-control" id="confirmNewPassword" name="confirmNewPassword" required>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-key me-2"></i>Cambiar Contraseña
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="form-section">
+                        <h5>Información de Seguridad</h5>
+                        <div class="info-card">
+                            <div class="info-label">Tipo de Activación</div>
+                            <div class="info-value" th:text="${usuario?.tipoActivacion?.descripcion ?: 'No definido'}"></div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Fecha de Registro</div>
+                            <div class="info-value" th:text="${usuario?.fechaRegistro != null ? #temporals.format(usuario.fechaRegistro, 'dd/MM/yyyy HH:mm') : 'No disponible'}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer responsivo -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

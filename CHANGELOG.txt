@@ -1,0 +1,89 @@
+CHANGELOG - Bienes Inmuebles App
+====================================
+
+[0.0.1-SNAPSHOT] - 2024-01-XX
+-------------------------------
+
+### Agregado
+- Estructura inicial del proyecto Spring Boot
+- Configuración de Maven con todas las dependencias necesarias
+- Entidad Inmueble con todos los campos requeridos
+- Repositorio JPA con métodos de búsqueda personalizados
+- Servicio de lógica de negocio para inmuebles
+- Controladores MVC para la interfaz web
+- Controladores REST para API
+- Plantillas Thymeleaf para todas las vistas
+- Configuración de base de datos H2 para desarrollo
+- Soporte para MySQL en producción
+- DevTools para desarrollo
+- Validación de datos
+- Logging configurado
+- Interfaz web responsiva con Bootstrap 5
+- Iconos Font Awesome
+
+### Dependencias Incluidas
+- Spring Boot Starter Web
+- Spring Boot Starter Data JPA
+- Spring Boot DevTools
+- Spring Boot Starter Validation
+- Spring Boot Starter Thymeleaf
+- MySQL Connector
+- H2 Database
+- Lombok
+- Spring Boot Starter Test
+
+### Estructura del Proyecto
+```
+src/
+├── main/
+│   ├── java/com/bieninmueble/app/
+│   │   ├── BienInmuebleApplication.java
+│   │   ├── controller/
+│   │   │   ├── HomeController.java
+│   │   │   └── InmuebleController.java
+│   │   ├── model/
+│   │   │   └── Inmueble.java
+│   │   ├── repository/
+│   │   │   └── InmuebleRepository.java
+│   │   └── service/
+│   │       └── InmuebleService.java
+│   └── resources/
+│       ├── application.properties
+│       └── templates/
+│           ├── home.html
+│           ├── about.html
+│           └── inmuebles/
+│               ├── lista.html
+│               ├── formulario.html
+│               └── detalle.html
+└── test/
+    └── java/
+        └── com/bieninmueble/app/
+            └── BienInmuebleApplicationTests.java
+```
+
+### Funcionalidades Implementadas
+- CRUD completo de inmuebles
+- Búsqueda avanzada con filtros
+- Interfaz web moderna y responsiva
+- API REST para integración
+- Validación de formularios
+- Manejo de errores
+- Configuración flexible de base de datos
+
+### Configuración
+- Puerto del servidor: 8080
+- Base de datos H2 en memoria para desarrollo
+- Console H2 disponible en /h2-console
+- Logging detallado habilitado
+- DevTools para recarga automática
+
+### Próximas Versiones
+- [ ] Autenticación y autorización
+- [ ] Subida de imágenes
+- [ ] Notificaciones por email
+- [ ] Reportes y estadísticas
+- [ ] API REST completa
+- [ ] Tests unitarios y de integración
+- [ ] Dockerización
+- [ ] Despliegue en la nube 

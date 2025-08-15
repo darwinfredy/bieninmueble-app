@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pedido - Bienes Inmuebles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- CSS del navbar -->
+    <th:block th:insert="~{fragments/menu :: navbar-css}"></th:block>
+    
+    <!-- CSS del footer -->
+    <th:block th:insert="~{fragments/footer :: footer-css}"></th:block>
+    
+    <style>
+        .checkout-container {
+            background: #f8f9fa;
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .checkout-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 15px;
+        }
+        
+        .checkout-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .product-summary {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .product-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-description {
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .product-features {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+        
+        .product-features li {
+            padding: 0.3rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        
+        .product-features li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 0.3rem;
+        }
+        
+        .price-breakdown {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .price-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #667eea;
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-checkout {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .btn-back {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            background: #5a6268;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+        
+        .security-badges {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #28a745;
+            font-size: 0.9rem;
+        }
+        
+        .order-summary {
+            position: sticky;
+            top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .checkout-container {
+                padding: 1rem 0;
+            }
+            
+            .checkout-card {
+                padding: 1.5rem;
+            }
+            
+            .product-summary {
+                padding: 1.5rem;
+            }
+            
+            .order-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/menu :: navbar}"></div>
+
+    <div class="checkout-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="checkout-header text-center">
+                <h1 class="mb-0">
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    Finalizar Pedido
+                </h1>
+                <p class="mb-0 mt-2">Complete su información para proceder al pago</p>
+            </div>
+
+            <div class="row">
+                <!-- Formulario de Checkout -->
+                <div class="col-lg-8">
+                    <form id="checkoutForm" th:action="@{/checkout/process}" method="post">
+                        <!-- Información Personal -->
+                        <div class="checkout-card">
+                            <div class="form-section">
+                                <h4>
+                                    <i class="fas fa-user me-2"></i>
+                                    Información Personal
+                                </h4>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="nombre" class="form-label">Nombre *</label>
+                                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                                               th:value="${usuario?.nombre}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="apellido" class="form-label">Apellido *</label>
+                                        <input type="text" class="form-control" id="apellido" name="apellido" 
+                                               th:value="${usuario?.apellido}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">Email *</label>
+                                        <input type="email" class="form-control" id="email" name="email" 
+                                               th:value="${usuario?.email}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="telefono" class="form-label">Teléfono *</label>
+                                        <input type="tel" class="form-control" id="telefono" name="telefono" 
+                                               th:value="${usuario?.telefono}" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información de Facturación -->
+                        <div class="checkout-card">
+                            <div class="form-section">
+                                <h4>
+                                    <i class="fas fa-file-invoice me-2"></i>
+                                    Información de Facturación
+                                </h4>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tipoDocumento" class="form-label">Tipo de Documento *</label>
+                                        <select class="form-control" id="tipoDocumento" name="tipoDocumento" required>
+                                            <option value="">Seleccione...</option>
+                                            <option value="CC">Cédula de Ciudadanía</option>
+                                            <option value="CE">Cédula de Extranjería</option>
+                                            <option value="NIT">NIT</option>
+                                            <option value="PP">Pasaporte</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="numeroDocumento" class="form-label">Número de Documento *</label>
+                                        <input type="text" class="form-control" id="numeroDocumento" name="numeroDocumento" required>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <label for="direccion" class="form-label">Dirección *</label>
+                                        <input type="text" class="form-control" id="direccion" name="direccion" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="ciudad" class="form-label">Ciudad *</label>
+                                        <input type="text" class="form-control" id="ciudad" name="ciudad" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="departamento" class="form-label">Departamento *</label>
+                                        <input type="text" class="form-control" id="departamento" name="departamento" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="checkout-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="/membresias" class="btn-back">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Volver a Membresías
+                                </a>
+                                <button type="submit" class="btn-checkout" style="width: auto; min-width: 250px;">
+                                    <i class="fas fa-credit-card me-2"></i>
+                                    Proceder al Pago
+                                </button>
+                            </div>
+                            
+                            <!-- Badges de Seguridad -->
+                            <div class="security-badges">
+                                <div class="security-badge">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Pago Seguro</span>
+                                </div>
+                                <div class="security-badge">
+                                    <i class="fas fa-lock"></i>
+                                    <span>SSL Encriptado</span>
+                                </div>
+                                <div class="security-badge">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>PayU</span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Resumen del Pedido -->
+                <div class="col-lg-4">
+                    <div class="order-summary">
+                        <!-- Producto -->
+                        <div class="product-summary">
+                            <div class="product-title">
+                                <i class="fas fa-crown me-2"></i>
+                                Membresía Platino
+                            </div>
+                            <div class="product-description">
+                                365 días de acceso MEJOR OPCIÓN - 50% AHORRO
+                            </div>
+                            <ul class="product-features">
+                                <li>Acceso ilimitado por 365 días</li>
+                                <li>Listados descargables</li>
+                                <li>Soporte prioritario</li>
+                                <li>Alertas personalizadas</li>
+                                <li>Reportes estadísticos</li>
+                            </ul>
+                        </div>
+
+                        <!-- Resumen de Precios -->
+                        <div class="checkout-card">
+                            <h5 class="mb-3">
+                                <i class="fas fa-receipt me-2"></i>
+                                Resumen del Pedido
+                            </h5>
+                            
+                            <div class="price-breakdown">
+                                <div class="price-row">
+                                    <span>Membresía Platino (365 días)</span>
+                                    <span>$179,900</span>
+                                </div>
+                                <div class="price-row">
+                                    <span>Subtotal</span>
+                                    <span>$179,900</span>
+                                </div>
+                                <div class="price-row">
+                                    <span>IVA (0%)</span>
+                                    <span>$0</span>
+                                </div>
+                                <div class="price-row">
+                                    <strong>Total</strong>
+                                    <strong>$179,900</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    El precio incluye acceso completo por 365 días
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Información Adicional -->
+                        <div class="checkout-card">
+                            <h6 class="mb-3">
+                                <i class="fas fa-question-circle me-2"></i>
+                                ¿Necesita Ayuda?
+                            </h6>
+                            <p class="small text-muted mb-2">
+                                Si tiene alguna pregunta sobre su pedido, no dude en contactarnos:
+                            </p>
+                            <div class="small">
+                                <div class="mb-1">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    soporte@bieninmueble.com
+                                </div>
+                                <div class="mb-1">
+                                    <i class="fas fa-phone me-2"></i>
+                                    +57 (1) 234-5678
+                                </div>
+                                <div>
+                                    <i class="fas fa-clock me-2"></i>
+                                    Lun - Vie: 8:00 AM - 6:00 PM
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Validación del formulario
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validar campos requeridos
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+            
+            if (isValid) {
+                // Mostrar loading en el botón
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+                submitBtn.disabled = true;
+                
+                // Simular procesamiento y redirección a PayU
+                setTimeout(() => {
+                    // Aquí se integrará con PayU
+                    alert('Redirigiendo a PayU para completar el pago...');
+                    
+                    // Restaurar botón
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 2000);
+            } else {
+                alert('Por favor complete todos los campos requeridos.');
+            }
+        });
+        
+        // Formatear número de documento
+        document.getElementById('numeroDocumento').addEventListener('input', function(e) {
+            // Solo permitir números
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Formatear teléfono
+        document.getElementById('telefono').addEventListener('input', function(e) {
+            // Solo permitir números, espacios, guiones y paréntesis
+            this.value = this.value.replace(/[^0-9\s\-\(\)]/g, '');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${inmueble.bieninmueble + ' - Bienes Inmuebles'}">Detalle - Bienes Inmuebles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS de la navbar -->
+    <th:block th:insert="~{fragments/menu :: navbar-css}"></th:block>
+    
+    <!-- CSS del footer -->
+    <th:block th:insert="~{fragments/footer :: footer-css}"></th:block>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body>
+    <!-- Navbar moderna -->
+    <div th:replace="~{fragments/menu :: navbar}"></div>
+
+    <!-- Contenido principal -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Información principal -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h3 th:text="${inmueble.bieninmueble}">Bien Inmueble</h3>
+                            <div>
+                                <a th:href="@{/inmuebles/{id}/editar(id=${inmueble.id})}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <a href="/inmuebles" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-arrow-left"></i> Volver
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4 class="text-primary mb-3" th:text="${#strings.concat('Avalúo: ', #numbers.formatCurrency(inmueble.avaluo))}">$0</h4>
+                                <h6 class="text-success mb-3" th:text="${'Oferta Mínima: $' + #numbers.formatDecimal(inmueble.ofertaminima, 0, 'COMMA', 0, 'POINT')}">$0</h6>
+                                <p class="lead" th:text="${inmueble.descripcion}">Descripción del inmueble</p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-end">
+                                    <span class="badge fs-6" th:classappend="${inmueble.bienmueble ? 'bg-warning' : 'bg-success'}" 
+                                           th:text="${inmueble.bienmueble ? 'Bien Mueble' : 'Bien Inmueble'}">Tipo</span>
+                                    <br>
+                                    <span class="badge bg-info fs-6 mt-2" th:text="${inmueble.fechadecitacion}">Fecha de Citación</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles específicos -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle"></i> Detalles del Inmueble</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong><i class="fas fa-city"></i> Ciudad:</strong></td>
+                                        <td th:text="${inmueble.ciudad}">Ciudad</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-map"></i> Departamento:</strong></td>
+                                        <td th:text="${inmueble.departamento}">Departamento</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-calendar"></i> Fecha de Citación:</strong></td>
+                                        <td th:text="${inmueble.fechadecitacion}">Fecha</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong><i class="fas fa-dollar-sign"></i> Avalúo:</strong></td>
+                                        <td th:text="${'$' + inmueble.avaluo}">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-tag"></i> Oferta Mínima:</strong></td>
+                                        <td th:text="${'$' + inmueble.ofertaminima}">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-cube"></i> Tipo de Bien:</strong></td>
+                                        <td th:text="${inmueble.bienmueble ? 'Bien Mueble' : 'Bien Inmueble'}">Tipo</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información adicional -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-clock"></i> Información Adicional</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Fecha de Citación:</strong></p>
+                                <p class="text-muted" th:text="${inmueble.fechadecitacion}">Fecha</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Última Actualización:</strong></p>
+                                <p class="text-muted" th:text="${inmueble.fechaActualizacion}">Fecha</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs"></i> Acciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/inmuebles/{id}/editar(id=${inmueble.id})}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Editar Inmueble
+                            </a>
+                            <form th:action="@{/inmuebles/{id}/eliminar(id=${inmueble.id})}" method="post">
+                                <button type="submit" class="btn btn-danger w-100" 
+                                        onclick="return confirm('¿Estás seguro de que quieres eliminar este inmueble?')">
+                                    <i class="fas fa-trash"></i> Eliminar Inmueble
+                                </button>
+                            </form>
+                            <a href="/inmuebles" class="btn btn-secondary">
+                                <i class="fas fa-list"></i> Ver Todos los Inmuebles
+                            </a>
+                            <a href="/inmuebles/nuevo" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Agregar Nuevo Inmueble
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de contacto -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5><i class="fas fa-phone"></i> Contacto</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>¿Interesado en este inmueble?</strong></p>
+                        <p class="text-muted">Contacta con nosotros para más información.</p>
+                        <div class="d-grid gap-2">
+                            <a href="tel:+1234567890" class="btn btn-outline-primary">
+                                <i class="fas fa-phone"></i> Llamar
+                            </a>
+                            <a href="mailto:info@bieninmueble.com" class="btn btn-outline-info">
+                                <i class="fas fa-envelope"></i> Enviar Email
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer responsivo -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

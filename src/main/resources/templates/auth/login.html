@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Mi Cuenta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+     
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .auth-body {
+            padding: 2rem;
+        }
+        .auth-section {
+            margin-bottom: 2rem;
+        }
+        .auth-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .auth-section p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 14px;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-outline-primary {
+            border-color: #667eea;
+            color: #667eea;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .btn-outline-primary:hover {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        .divider {
+            border-left: 2px solid #eee;
+            min-height: 400px;
+        }
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .forgot-password {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .forgot-password:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        .membership-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .membership-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .divider {
+                border-left: none;
+                border-top: 2px solid #eee;
+                min-height: auto;
+                margin: 2rem 0;
+            }
+            .auth-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+
+    <!-- CSS de la navbar -->
+    <th:block th:insert="~{fragments/menu :: navbar-css}"></th:block>
+    
+    <!-- CSS del footer -->
+    <th:block th:insert="~{fragments/footer :: footer-css}"></th:block>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/menu :: navbar}"></div>
+    
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 class="mb-0">
+                    Bienes Inmuebles
+                </h1>
+                <p class="mb-0 mt-2">Gestión de Propiedades</p>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Mensajes de alerta -->
+                <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Has cerrado sesión exitosamente.
+                </div>
+                
+                <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Email o contraseña incorrectos.
+                </div>
+                
+                <div th:if="${mensaje}" class="alert" th:classappend="${tipoMensaje == 'success' ? 'alert-success' : (tipoMensaje == 'info' ? 'alert-info' : 'alert-danger')}" role="alert">
+                    <span th:text="${mensaje}"></span>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <span th:text="${error}"></span>
+                </div>
+
+                <div class="row">
+                    <!-- Sección de Login -->
+                    <div class="col-md-6">
+                        <div class="auth-section">
+                            <h4>Acceder</h4>
+                            <p>Si ya tienes una cuenta accede con tu email y contraseña</p>
+                            
+                            <form th:action="@{/auth/login}" method="post">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Contraseña *</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                                
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
+                                    <label class="form-check-label" for="remember-me">
+                                        Recuérdame
+                                    </label>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100 mb-3">
+                                    Acceder
+                                </button>
+                                
+                                <div class="text-center">
+                                    <a href="/auth/forgot-password" class="forgot-password">
+                                        ¿Olvidaste la contraseña?
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Divisor -->
+                    <div class="col-md-1 d-none d-md-block">
+                        <div class="divider"></div>
+                    </div>
+                    
+                    <!-- Sección de Registro -->
+                    <div class="col-md-5">
+                        <div class="auth-section">
+                            <h4>Registrarse</h4>
+                            <p>Si no tienes una cuenta créala con tu información personal</p>
+                            
+                            <form th:action="@{/auth/register}" method="post" th:object="${usuario}">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="nombre" class="form-label">Nombre *</label>
+                                        <input type="text" class="form-control" id="nombre" th:field="*{nombre}" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="apellido" class="form-label">Apellido *</label>
+                                        <input type="text" class="form-control" id="apellido" th:field="*{apellido}" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="emailReg" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="emailReg" th:field="*{email}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="telefono" class="form-label">Teléfono</label>
+                                    <input type="tel" class="form-control" id="telefono" th:field="*{telefono}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="passwordReg" class="form-label">Contraseña *</label>
+                                    <input type="password" class="form-control" id="passwordReg" th:field="*{password}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirmar Contraseña *</label>
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-outline-primary w-100 mb-3">
+                                    Registrarse
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Información adicional -->
+                <div class="row mt-4">
+                    <div class="col-12 text-center">
+                        <hr>
+                        <p class="text-muted">
+                            ¿Tu cuenta ha expirado? 
+                            <a href="/membresias" class="membership-link">Haz clic aquí para renovarla</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Validación de contraseñas
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('passwordReg').value;
+            const confirmPassword = this.value;
+            
+            if (password !== confirmPassword) {
+                this.setCustomValidity('Las contraseñas no coinciden');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    </script>
+
+    <!-- Footer responsivo -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    
+</html>

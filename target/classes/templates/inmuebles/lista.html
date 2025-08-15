@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Inmuebles - Bienes Inmuebles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS de la navbar -->
+    <th:block th:insert="~{fragments/menu :: navbar-css}"></th:block>
+    
+    <!-- CSS del footer -->
+    <th:block th:insert="~{fragments/footer :: footer-css}"></th:block>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar moderna -->
+    <div th:replace="~{fragments/menu :: navbar}"></div>
+
+    <!-- Contenido principal -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h2><i class="fas fa-list"></i> Lista de Inmuebles</h2>
+                
+                <!-- Filtros de búsqueda -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-filter"></i> Filtros de Búsqueda</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="filtroForm" th:action="@{/inmuebles/buscar}" method="get">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="ciudad" class="form-label">Ciudad</label>
+                                    <input type="text" class="form-control" id="ciudad" name="ciudad" 
+                                           th:value="${filtroCiudad}" placeholder="Filtrar por ciudad">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="departamento" class="form-label">Departamento</label>
+                                    <input type="text" class="form-control" id="departamento" name="departamento" 
+                                           th:value="${filtroDepartamento}" placeholder="Filtrar por departamento">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="avaluoMax" class="form-label">Avalúo Máximo</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="avaluoMax" name="avaluoMax" 
+                                               placeholder="Valor máximo" th:value="${filtroAvaluoMax}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-12 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="fas fa-search"></i> Buscar
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="limpiarFiltros()">
+                                        <i class="fas fa-times"></i> Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Botones de Exportación -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-download"></i> Exportar Datos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p class="text-muted mb-3">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Exporta los datos actuales (con filtros aplicados si los hay) en formato Excel o PDF.
+                                </p>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-success" onclick="exportarExcel()">
+                                        <i class="fas fa-file-excel"></i> Exportar a Excel
+                                    </button>
+                                    <button type="button" class="btn btn-danger" onclick="exportarPDF()">
+                                        <i class="fas fa-file-pdf"></i> Exportar a PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Resultados con Paginación -->
+                <div class="card" th:if="${inmuebles != null and !inmuebles.isEmpty()}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="fas fa-table"></i> 
+                            Mostrando <span th:text="${inmueblePage.numberOfElements}">0</span> de 
+                            <span th:text="${totalElements}">0</span> inmuebles
+                        </h6>
+                        <div class="btn-group btn-group-sm">
+                            <select class="form-select form-select-sm" id="sizeSelect" onchange="changePageSize()">
+                                <option th:value="5" th:selected="${size == 5}">5 por página</option>
+                                <option th:value="10" th:selected="${size == 10}">10 por página</option>
+                                <option th:value="25" th:selected="${size == 25}">25 por página</option>
+                                <option th:value="50" th:selected="${size == 50}">50 por página</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>
+                                        <a th:href="@{/inmuebles(page=${currentPage}, size=${size}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}" 
+                                           class="text-white text-decoration-none">
+                                            ID 
+                                            <i th:if="${sortBy == 'id'}" 
+                                               th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                            <i th:unless="${sortBy == 'id'}" class="fas fa-sort"></i>
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a th:href="@{/inmuebles(page=${currentPage}, size=${size}, sortBy='bieninmueble', sortDir=${sortBy == 'bieninmueble' and sortDir == 'asc' ? 'desc' : 'asc'})}" 
+                                           class="text-white text-decoration-none">
+                                            Bien Inmueble 
+                                            <i th:if="${sortBy == 'bieninmueble'}" 
+                                               th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                            <i th:unless="${sortBy == 'bieninmueble'}" class="fas fa-sort"></i>
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a th:href="@{/inmuebles(page=${currentPage}, size=${size}, sortBy='ciudad', sortDir=${sortBy == 'ciudad' and sortDir == 'asc' ? 'desc' : 'asc'})}" 
+                                           class="text-white text-decoration-none">
+                                            Ciudad 
+                                            <i th:if="${sortBy == 'ciudad'}" 
+                                               th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                            <i th:unless="${sortBy == 'ciudad'}" class="fas fa-sort"></i>
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a th:href="@{/inmuebles(page=${currentPage}, size=${size}, sortBy='departamento', sortDir=${sortBy == 'departamento' and sortDir == 'asc' ? 'desc' : 'asc'})}" 
+                                           class="text-white text-decoration-none">
+                                            Departamento 
+                                            <i th:if="${sortBy == 'departamento'}" 
+                                               th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                            <i th:unless="${sortBy == 'departamento'}" class="fas fa-sort"></i>
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a th:href="@{/inmuebles(page=${currentPage}, size=${size}, sortBy='avaluo', sortDir=${sortBy == 'avaluo' and sortDir == 'asc' ? 'desc' : 'asc'})}" 
+                                           class="text-white text-decoration-none">
+                                            Avalúo 
+                                            <i th:if="${sortBy == 'avaluo'}" 
+                                               th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                            <i th:unless="${sortBy == 'avaluo'}" class="fas fa-sort"></i>
+                                        </a>
+                                    </th>
+                                    <th>Oferta Mínima</th>
+                                    <th>Tipo</th>
+                                    <th>Fecha Citación</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="inmueble : ${inmuebles}">
+                                    <td th:text="${inmueble.id}">1</td>
+                                    <td>
+                                        <strong th:text="${inmueble.bieninmueble}">Bien Inmueble</strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${#strings.abbreviate(inmueble.descripcion, 50)}">Descripción...</small>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-city text-primary"></i>
+                                        <span th:text="${inmueble.ciudad}">Ciudad</span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-map text-info"></i>
+                                        <span th:text="${inmueble.departamento}">Departamento</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success" th:text="${#numbers.formatCurrency(inmueble.avaluo)}">$0</strong>
+                                    </td>
+                                    <td>
+                                        <span class="text-warning" th:text="${'$' + #numbers.formatDecimal(inmueble.ofertaminima, 0, 'COMMA', 0, 'POINT')}">$0</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${inmueble.bienmueble ? 'bg-warning' : 'bg-success'}" 
+                                              th:text="${inmueble.bienmueble ? 'Mueble' : 'Inmueble'}">Tipo</span>
+                                    </td>
+                                    <td th:text="${inmueble.fechadecitacion}">Fecha</td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{/inmuebles/{id}(id=${inmueble.id})}" 
+                                               class="btn btn-outline-primary" title="Ver Detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:href="@{/inmuebles/{id}/editar(id=${inmueble.id})}" 
+                                               class="btn btn-outline-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" 
+                                                    onclick="confirmarEliminacion(this)" 
+                                                    th:data-id="${inmueble.id}" 
+                                                    th:data-nombre="${inmueble.bieninmueble}"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Controles de Paginación -->
+                    <div class="card-footer" th:if="${totalPages > 1}">
+                        <nav aria-label="Paginación de inmuebles">
+                            <ul class="pagination justify-content-center mb-0">
+                                <!-- Primera página -->
+                                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/inmuebles(page=0, size=${size}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+                                
+                                <!-- Página anterior -->
+                                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/inmuebles(page=${currentPage - 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                        <i class="fas fa-angle-left"></i>
+                                    </a>
+                                </li>
+                                
+                                <!-- Números de página -->
+                                <li class="page-item" 
+                                    th:each="pageNum : ${#numbers.sequence(T(java.lang.Math).max(0, currentPage - 2), T(java.lang.Math).min(totalPages - 1, currentPage + 2))}"
+                                    th:classappend="${pageNum == currentPage} ? 'active'">
+                                    <a class="page-link" 
+                                       th:href="@{/inmuebles(page=${pageNum}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                                       th:text="${pageNum + 1}">1</a>
+                                </li>
+                                
+                                <!-- Página siguiente -->
+                                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/inmuebles(page=${currentPage + 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                        <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                
+                                <!-- Última página -->
+                                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/inmuebles(page=${totalPages - 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                        
+                        <div class="text-center mt-2">
+                            <small class="text-muted">
+                                Página <span th:text="${currentPage + 1}">1</span> de <span th:text="${totalPages}">1</span>
+                                | Total: <span th:text="${totalElements}">0</span> inmuebles
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje cuando no hay inmuebles -->
+                <div class="text-center mt-5" th:if="${#lists.isEmpty(inmuebles)}">
+                    <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No hay inmuebles disponibles</h4>
+                    <p class="text-muted">Agrega tu primer inmueble para comenzar</p>
+                    <a href="/inmuebles/nuevo" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Inmueble
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer responsivo -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Función para cambiar el tamaño de página
+        function changePageSize() {
+            const sizeSelect = document.getElementById('sizeSelect');
+            const newSize = sizeSelect.value;
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            urlParams.set('size', newSize);
+            urlParams.set('page', '0'); // Resetear a la primera página
+            
+            window.location.href = window.location.pathname + '?' + urlParams.toString();
+        }
+        
+        // Función para confirmar eliminación
+        function confirmarEliminacion(button) {
+            const id = button.getAttribute('data-id');
+            const nombre = button.getAttribute('data-nombre');
+            
+            if (confirm(`¿Estás seguro de que quieres eliminar el inmueble "${nombre}"?`)) {
+                // Crear formulario dinámico para enviar DELETE
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/inmuebles/${id}/eliminar`;
+                
+                // Agregar token CSRF si está disponible
+                const csrfToken = document.querySelector('meta[name="_csrf"]');
+                const csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+                
+                if (csrfToken && csrfHeader) {
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_csrf';
+                    csrfInput.value = csrfToken.getAttribute('content');
+                    form.appendChild(csrfInput);
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Función para limpiar filtros
+        function limpiarFiltros() {
+            document.getElementById('ciudad').value = '';
+            document.getElementById('departamento').value = '';
+            document.getElementById('avaluoMax').value = '';
+            
+            // Enviar formulario vacío
+            document.getElementById('filtroForm').submit();
+        }
+        
+        // Agregar indicadores de carga para los enlaces de ordenamiento
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortLinks = document.querySelectorAll('th a');
+            sortLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    // Mostrar indicador de carga
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.className = 'fas fa-spinner fa-spin';
+                    }
+                });
+            });
+            
+            // Agregar tooltips a los botones de acción
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+        
+        // Función para exportar a Excel
+        function exportarExcel() {
+            const urlParams = new URLSearchParams();
+            
+            // Obtener filtros actuales
+            const ciudad = document.getElementById('ciudad').value;
+            const departamento = document.getElementById('departamento').value;
+            const avaluoMax = document.getElementById('avaluoMax').value;
+            
+            // Agregar parámetros solo si tienen valor
+            if (ciudad && ciudad.trim() !== '') {
+                urlParams.set('ciudad', ciudad.trim());
+            }
+            if (departamento && departamento.trim() !== '') {
+                urlParams.set('departamento', departamento.trim());
+            }
+            if (avaluoMax && avaluoMax.trim() !== '') {
+                urlParams.set('avaluoMax', avaluoMax.trim());
+            }
+            
+            // Construir URL de exportación
+            const exportUrl = '/inmuebles/export/excel?' + urlParams.toString();
+            
+            // Mostrar indicador de carga
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando Excel...';
+            button.disabled = true;
+            
+            // Crear enlace temporal para descarga
+            const link = document.createElement('a');
+            link.href = exportUrl;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Restaurar botón después de un breve delay
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+        
+        // Función para exportar a PDF
+        function exportarPDF() {
+            const urlParams = new URLSearchParams();
+            
+            // Obtener filtros actuales
+            const ciudad = document.getElementById('ciudad').value;
+            const departamento = document.getElementById('departamento').value;
+            const avaluoMax = document.getElementById('avaluoMax').value;
+            
+            // Agregar parámetros solo si tienen valor
+            if (ciudad && ciudad.trim() !== '') {
+                urlParams.set('ciudad', ciudad.trim());
+            }
+            if (departamento && departamento.trim() !== '') {
+                urlParams.set('departamento', departamento.trim());
+            }
+            if (avaluoMax && avaluoMax.trim() !== '') {
+                urlParams.set('avaluoMax', avaluoMax.trim());
+            }
+            
+            // Construir URL de exportación
+            const exportUrl = '/inmuebles/export/pdf?' + urlParams.toString();
+            
+            // Mostrar indicador de carga
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando PDF...';
+            button.disabled = true;
+            
+            // Crear enlace temporal para descarga
+            const link = document.createElement('a');
+            link.href = exportUrl;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Restaurar botón después de un breve delay
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html> 
